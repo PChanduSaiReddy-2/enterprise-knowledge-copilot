@@ -1,0 +1,33 @@
+# Virtual environments
+.nv312/
+.venv/
+venv/
+
+# Environment variables and API keys
+.env
+.env.*
+!.env.example
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+
+# Chroma vector database
+chroma_db/
+
+# VS Code settings
+.vscode/
+
+# Logs
+*.log
+
+# Testing cache
+.pytest_cache/
+
+# Temporary files
+*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db

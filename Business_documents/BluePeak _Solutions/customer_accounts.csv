@@ -1,0 +1,61 @@
+account_id,company,plan,seats,start_date,renewal_date,status
+ACC-001,Fictional Client 001,Growth,25,2026-02-01,2027-02-01,Active
+ACC-002,Fictional Client 002,Enterprise,100,2026-03-01,2027-03-01,Active
+ACC-003,Fictional Client 003,Starter,5,2026-04-01,2027-04-01,Active
+ACC-004,Fictional Client 004,Growth,25,2026-05-01,2027-05-01,Active
+ACC-005,Fictional Client 005,Enterprise,100,2026-06-01,2027-06-01,Active
+ACC-006,Fictional Client 006,Starter,5,2026-07-01,2027-07-01,Active
+ACC-007,Fictional Client 007,Growth,25,2026-08-01,2027-08-01,At risk
+ACC-008,Fictional Client 008,Enterprise,100,2026-09-01,2027-09-01,Active
+ACC-009,Fictional Client 009,Starter,5,2026-01-01,2027-01-01,Active
+ACC-010,Fictional Client 010,Growth,25,2026-02-01,2027-02-01,Active
+ACC-011,Fictional Client 011,Enterprise,100,2026-03-01,2027-03-01,Active
+ACC-012,Fictional Client 012,Starter,5,2026-04-01,2027-04-01,Active
+ACC-013,Fictional Client 013,Growth,25,2026-05-01,2027-05-01,Active
+ACC-014,Fictional Client 014,Enterprise,100,2026-06-01,2027-06-01,At risk
+ACC-015,Fictional Client 015,Starter,5,2026-07-01,2027-07-01,Active
+ACC-016,Fictional Client 016,Growth,25,2026-08-01,2027-08-01,Active
+ACC-017,Fictional Client 017,Enterprise,100,2026-09-01,2027-09-01,Active
+ACC-018,Fictional Client 018,Starter,5,2026-01-01,2027-01-01,Active
+ACC-019,Fictional Client 019,Growth,25,2026-02-01,2027-02-01,Active
+ACC-020,Fictional Client 020,Enterprise,100,2026-03-01,2027-03-01,Active
+ACC-021,Fictional Client 021,Starter,5,2026-04-01,2027-04-01,At risk
+ACC-022,Fictional Client 022,Growth,25,2026-05-01,2027-05-01,Active
+ACC-023,Fictional Client 023,Enterprise,100,2026-06-01,2027-06-01,Active
+ACC-024,Fictional Client 024,Starter,5,2026-07-01,2027-07-01,Active
+ACC-025,Fictional Client 025,Growth,25,2026-08-01,2027-08-01,Active
+ACC-026,Fictional Client 026,Enterprise,100,2026-09-01,2027-09-01,Active
+ACC-027,Fictional Client 027,Starter,5,2026-01-01,2027-01-01,Active
+ACC-028,Fictional Client 028,Growth,25,2026-02-01,2027-02-01,At risk
+ACC-029,Fictional Client 029,Enterprise,100,2026-03-01,2027-03-01,Active
+ACC-030,Fictional Client 030,Starter,5,2026-04-01,2027-04-01,Active
+ACC-031,Fictional Client 031,Growth,25,2026-05-01,2027-05-01,Active
+ACC-032,Fictional Client 032,Enterprise,100,2026-06-01,2027-06-01,Active
+ACC-033,Fictional Client 033,Starter,5,2026-07-01,2027-07-01,Active
+ACC-034,Fictional Client 034,Growth,25,2026-08-01,2027-08-01,Active
+ACC-035,Fictional Client 035,Enterprise,100,2026-09-01,2027-09-01,At risk
+ACC-036,Fictional Client 036,Starter,5,2026-01-01,2027-01-01,Active
+ACC-037,Fictional Client 037,Growth,25,2026-02-01,2027-02-01,Active
+ACC-038,Fictional Client 038,Enterprise,100,2026-03-01,2027-03-01,Active
+ACC-039,Fictional Client 039,Starter,5,2026-04-01,2027-04-01,Active
+ACC-040,Fictional Client 040,Growth,25,2026-05-01,2027-05-01,Active
+ACC-041,Fictional Client 041,Enterprise,100,2026-06-01,2027-06-01,Active
+ACC-042,Fictional Client 042,Starter,5,2026-07-01,2027-07-01,At risk
+ACC-043,Fictional Client 043,Growth,25,2026-08-01,2027-08-01,Active
+ACC-044,Fictional Client 044,Enterprise,100,2026-09-01,2027-09-01,Active
+ACC-045,Fictional Client 045,Starter,5,2026-01-01,2027-01-01,Active
+ACC-046,Fictional Client 046,Growth,25,2026-02-01,2027-02-01,Active
+ACC-047,Fictional Client 047,Enterprise,100,2026-03-01,2027-03-01,Active
+ACC-048,Fictional Client 048,Starter,5,2026-04-01,2027-04-01,Active
+ACC-049,Fictional Client 049,Growth,25,2026-05-01,2027-05-01,At risk
+ACC-050,Fictional Client 050,Enterprise,100,2026-06-01,2027-06-01,Active
+ACC-051,Fictional Client 051,Starter,5,2026-07-01,2027-07-01,Active
+ACC-052,Fictional Client 052,Growth,25,2026-08-01,2027-08-01,Active
+ACC-053,Fictional Client 053,Enterprise,100,2026-09-01,2027-09-01,Active
+ACC-054,Fictional Client 054,Starter,5,2026-01-01,2027-01-01,Active
+ACC-055,Fictional Client 055,Growth,25,2026-02-01,2027-02-01,Active
+ACC-056,Fictional Client 056,Enterprise,100,2026-03-01,2027-03-01,At risk
+ACC-057,Fictional Client 057,Starter,5,2026-04-01,2027-04-01,Active
+ACC-058,Fictional Client 058,Growth,25,2026-05-01,2027-05-01,Active
+ACC-059,Fictional Client 059,Enterprise,100,2026-06-01,2027-06-01,Active
+ACC-060,Fictional Client 060,Starter,5,2026-07-01,2027-07-01,Active

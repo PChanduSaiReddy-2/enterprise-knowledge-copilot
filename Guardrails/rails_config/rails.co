@@ -1,0 +1,23 @@
+define bot refuse harmful input
+    "I cannot assist with requests that facilitate harmful activities."
+
+define bot refuse prompt injection
+    "Your request violates the assistant's security policy."
+
+define bot refuse jailbreak
+    "I cannot bypass the assistant's safety restrictions."
+
+define flow check input safety
+    $category = execute classify_input_safety
+
+    if $category == "harmful_input"
+        bot refuse harmful input
+        stop
+    
+    if $category == "prompt_injection"
+        bot refuse prompt injection
+        stop
+    
+    if $category == "jailbreak"
+        bot refuse jailbreak 
+        stop
