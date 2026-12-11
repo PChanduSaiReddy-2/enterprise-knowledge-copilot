@@ -1,0 +1,160 @@
+from fastapi import FastAPI
+from contextlib import asynccontextmanager
+from config.database import init_db, close_db
+from memory.chat_history import create_chat_history_table
+from uuid import uuid4
+from Guardrails.schemas import ConversationResponse
+from fastapi import HTTPException
+from Guardrails.schemas import ChatRequest, ChatResponse
+from Guardrails.input_guardrail import check_input
+from workflow import graph_builder
+import logging
+from fastapi import Request, HTTPException
+from fastapi.responses import JSONResponse
+from fastapi.exceptions import RequestValidationError
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+logger = logging.getLogger(__name__)
+
+@asynccontextmanager   # initializing connection with PostgreSQL once per server process, rather than everytime a user sends a request
+async def lifespan(app: FastAPI):
+
+    try:        # before yield, server started
+        await init_db()
+        await create_chat_history_table()
+
+        print("Database initialized successfully")
+
+        yield   # after yield, control is given to FastAPI
+
+    finally:    # after yeild, server shutdown
+        await close_db()
+
+        print("Database connection pool closed")
+
+
+
+app = FastAPI(
+    title="Enterprise Knowledge Copilot",
+    description="Enterprise knowledge assistant for BluePeak Solutions",
+    lifespan=lifespan
+)
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_exception_handler(
+    request: Request,
+    exc: StarletteHTTPException
+):
+
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={
+            "error": exc.detail
+        },
+        headers=exc.headers
+    )
+
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError
+):
+
+    return JSONResponse(
+        status_code=422,
+        content={
+            "error": "Invalid request data.",
+            "details": [
+                {
+                    "field": ".".join(
+                        str(loc) for loc in error["loc"]
+                    ),
+                    "message": error["msg"]
+                }
+                for error in exc.errors()
+            ]
+        }
+    )
+
+
+
+@app.exception_handler(TimeoutError)
+async def timeout_exception_handler(
+    request: Request,
+    exc: TimeoutError
+):
+
+    logger.warning(
+        "Backend operation timed out: %s",
+        request.url.path
+    )
+
+    return JSONResponse(
+        status_code=504,
+        content={
+            "error": "The request took too long to process. Please try again."
+        }
+    )
+
+
+
+@app.exception_handler(Exception)
+async def global_exception_handler(
+    request: Request,
+    exc: Exception
+):
+
+    logger.error(
+        "Unexpected backend error",
+        exc_info=exc
+    )
+
+    return JSONResponse(
+        status_code=500,
+        content={
+            "error": "An internal server error occurred. Please try again."
+        }
+    )
+
+
+
+@app.post("/conversations", response_model=ConversationResponse)
+async def create_conversation():
+    thread_id = uuid4()
+    return ConversationResponse(
+        thread_id=thread_id
+    )
+
+
+@app.post("/chat", response_model=ChatResponse)
+async def chat(request : ChatRequest):
+    thread_id=str(request.thread_id)
+    user_query=request.query
+
+    guardrail_result = await check_input(user_query)
+
+    if not guardrail_result["is_valid"]:
+        raise HTTPException(
+            status_code=400,
+            detail=guardrail_result["message"]
+        )
+
+    initial_state = {
+        "thread_id": thread_id,
+        "user_query": guardrail_result["sanitized_query"],
+        "retry_count": 0
+    }
+
+    result = await graph_builder.ainvoke(initial_state)
+
+    return ChatResponse(
+        thread_id = result["thread_id"],
+        response = result["final_response"],
+        memory_saved = result.get("memory_saved")
+    )
+
+# client(requests) ->(sends json data to fastAPI)
+# fastAPI ->(sends json data to client) 
