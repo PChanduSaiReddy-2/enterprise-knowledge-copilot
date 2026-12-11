@@ -19,15 +19,15 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager   # initializing connection with PostgreSQL once per server process, rather than everytime a user sends a request
 async def lifespan(app: FastAPI):
 
-    try:        # before yield, server started
+    try:        # before yield, server started   ( my note )
         await init_db()
         await create_chat_history_table()
 
         print("Database initialized successfully")
 
-        yield   # after yield, control is given to FastAPI
+        yield   # after yield, control is given to FastAPI   ( my note )
 
-    finally:    # after yeild, server shutdown
+    finally:    # after yeild, server shutdown    (my note )
         await close_db()
 
         print("Database connection pool closed")
