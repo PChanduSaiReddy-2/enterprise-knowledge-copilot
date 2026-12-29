@@ -1,5 +1,5 @@
 from config.database import pool
-
+from langsmith import traceable, get_current_run_tree
 
 async def create_chat_history_table():
 
@@ -49,7 +49,7 @@ async def save_conversation(
                 )
             )
 
-
+@traceable(name="PostgreSQL Memory Retrieval", run_type="chain")
 async def get_chat_history(
     thread_id: str,
     limit: int = 5
@@ -86,6 +86,17 @@ async def get_chat_history(
         history.append({
             "role": "assistant",
             "content": assistant_response
+        })
+
+    run = get_current_run_tree()
+    if run:
+        run.add_metadata({
+            "database": "PostgreSQL",
+            "memory_type": "short_term",
+            "history_limit": limit,
+            "messages_retrieved": len(history),
+            "conversation_pairs": len(rows),
+            "memory_available": bool(history)
         })
 
     return history

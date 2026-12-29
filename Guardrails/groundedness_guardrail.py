@@ -5,6 +5,7 @@ from pydantic import BaseModel, Field
 from langchain_core.messages import SystemMessage, HumanMessage
 from langchain_core.documents import Document
 from config.models import models
+from langsmith import traceable, get_current_run_tree
 
 
 class GroundednessResult(BaseModel):
@@ -26,6 +27,16 @@ class GroundednessResult(BaseModel):
 
 groundedness_llm = models.llm.with_structured_output(GroundednessResult)
 
+@traceable(
+    name="Groundedness Check",
+    process_inputs=lambda data: {
+        "document_count": len(data["documents"])
+    },
+    process_outputs=lambda data: {
+        "is_grounded": data["is_grounded"],
+        "unsupported_claim_count": len(data["unsupported_claims"])
+    }
+)
 async def check_groundedness(user_query :str, documents :list[Document], response: str):
     context=[
         {
@@ -51,6 +62,14 @@ async def check_groundedness(user_query :str, documents :list[Document], respons
             )
         )
     ])
+    run = get_current_run_tree()
+
+    if run:
+        run.add_metadata({
+            "is_grounded": result.is_grounded,
+            "unsupported_claim_count": len(result.unsupported_claims),
+            "document_count": len(documents)
+        })
 
     return{
         "is_grounded": result.is_grounded,

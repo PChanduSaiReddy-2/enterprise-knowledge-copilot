@@ -13,6 +13,7 @@ from fastapi import Request, HTTPException
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
 from starlette.exceptions import HTTPException as StarletteHTTPException
+from langsmith import trace, tracing_context
 
 logger = logging.getLogger(__name__)
 
@@ -134,27 +135,51 @@ async def chat(request : ChatRequest):
     thread_id=str(request.thread_id)
     user_query=request.query
 
-    guardrail_result = await check_input(user_query)
-
-    if not guardrail_result["is_valid"]:
-        raise HTTPException(
-            status_code=400,
-            detail=guardrail_result["message"]
-        )
-
-    initial_state = {
-        "thread_id": thread_id,
-        "user_query": guardrail_result["sanitized_query"],
-        "retry_count": 0
+    metadata={
+        "thread_id" : thread_id,
+        "environment" : "development"
     }
 
-    result = await graph_builder.ainvoke(initial_state)
+    with tracing_context(metadata=metadata):
+        with trace("BluePeak Chat", run_type="chain", inputs={"query":user_query}) as root:
+            with trace("Input Guardrails") as guard_run:
+                guardrail_result = await check_input(user_query)
 
-    return ChatResponse(
-        thread_id = result["thread_id"],
-        response = result["final_response"],
-        memory_saved = result.get("memory_saved")
-    )
+                guard_run.end(outputs={
+                    "is_valid" : guardrail_result["is_valid"]
+                })
+
+
+
+            if not guardrail_result["is_valid"]:
+                raise HTTPException(
+                    status_code=400,
+                    detail=guardrail_result["message"]
+                )
+
+            initial_state = {
+                "thread_id": thread_id,
+                "user_query": guardrail_result["sanitized_query"],
+                "retry_count": 0
+            }
+
+            result = await graph_builder.ainvoke(
+                initial_state,
+                config={
+                    "run_name" : "RAG Workflow",
+                    "metadata" : metadata
+                }
+            )
+
+            root.end(outputs={
+                "response": result["final_response"]
+            })
+
+            return ChatResponse(
+                thread_id = result["thread_id"],
+                response = result["final_response"],
+                memory_saved = result.get("memory_saved")
+            )
 
 # client(requests) ->(sends json data to fastAPI)
 # fastAPI ->(sends json data to client) 

@@ -56,7 +56,7 @@ async def basic_LLM(state : ChatState):
 
     result = await router.ainvoke([
         SystemMessage(content=QUERY_ANALYSIS_PROMPT),
-        *history,
+        *history[-4:],
         HumanMessage(content=user_query)
     ])
 

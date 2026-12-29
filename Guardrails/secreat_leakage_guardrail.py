@@ -1,4 +1,5 @@
 import re
+from langsmith import traceable, get_current_run_tree
 
 SECRET_PATTERNS = {
 
@@ -27,8 +28,13 @@ SECRET_PATTERNS = {
         r"""(?i)\b(?:api[_ -]?key|access[_ -]?token|client[_ -]?secret)\s*[:=]\s*["']?[A-Za-z0-9_./+=-]{8,}"""
 }
 
-
-def check_secret_leakage(response: str):
+@traceable(
+    name="Secret Leakage",
+    process_inputs=lambda data: {
+        "stage": data.get("stage", "original")
+    }
+)
+def check_secret_leakage(response: str,*,stage:str="original"):
 
     detected_secrets = []
 
@@ -38,6 +44,16 @@ def check_secret_leakage(response: str):
             detected_secrets.append(secret_type)
 
     is_valid = not bool(detected_secrets)
+    run = get_current_run_tree()
+
+    if run:
+        run.add_metadata({
+            "stage": stage,
+            "blocked": not is_valid,
+            "secret_types": detected_secrets
+        })
+
+    
 
     return {
         "is_valid": is_valid,
