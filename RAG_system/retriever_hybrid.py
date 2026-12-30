@@ -38,7 +38,7 @@ chunks=[
 ]
 
 bm25_retriever = BM25Retriever.from_documents(chunks)
-bm25_retriever.k = 6
+bm25_retriever.k = 4
 
 hybrid_retriever = EnsembleRetriever(
     retrievers=[dense_retriever, bm25_retriever],

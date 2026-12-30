@@ -32,7 +32,7 @@ async def rerank(state : RagState):
         documents=state['documents'],
         query=state['query'])
 
-    reranked_docs = list(docs)[:3]
+    reranked_docs = list(docs)[:2]
     run = get_current_run_tree()
     if run:
         run.add_metadata({

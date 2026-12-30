@@ -29,8 +29,8 @@ documents = loader.load()
 print("Documents loaded:", len(documents))
 
 splitter = RecursiveCharacterTextSplitter(
-    chunk_size=800,
-    chunk_overlap=130,
+    chunk_size=400,
+    chunk_overlap=60,
     add_start_index=True
 )
 chunks = splitter.split_documents(documents)
