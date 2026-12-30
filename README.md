@@ -177,54 +177,7 @@ Set `LANGSMITH_ENDPOINT` to your workspace's regional endpoint if needed. Open *
 > [!IMPORTANT]
 > The root trace records the original query before PII filtering. Use synthetic inputs when tracing. Hosted model and reranking calls also send data outside your machine. The API uses thread IDs for conversation continuity and does not implement user authentication or document-level access control.
 
-## Evaluation
 
-The [evaluation suite](evaluations/) runs separately from the live chatbot. It uses DeepEval with a Cloudflare Workers AI judge, `@cf/zai-org/glm-4.7-flash`. The chatbot itself continues to use Gemini.
-
-| Run | What it measures |
-|---|---|
-| [Single-turn](evaluations/single_turn.py) | Answer relevancy, correctness, completeness and faithfulness. Blocked or context-free responses skip faithfulness. |
-| [Retrieval](evaluations/retrieval_eval.py) | Contextual precision, recall and relevancy on reranked chunks. This calls the retrieval subgraph directly, bypassing query decomposition and answer generation. |
-
-Install the evaluation dependencies and add the following two values to the root `.env` file. The [judge](evaluations/judge.py) reads that file directly.
-
-```powershell
-python -m pip install "deepeval==4.3.7" "portalocker[win32]"
-```
-
-```dotenv
-CLOUDFLARE_ACCOUNT_ID=your_cloudflare_account_id
-CLOUDFLARE_API_TOKEN=your_workers_ai_token
-```
-
-For hosted experiment reports, optionally run `deepeval login` before evaluating. Run either command from the repository root.
-
-```powershell
-python -m evaluations.retrieval_eval
-python -m evaluations.single_turn
-```
-
-Single-turn evaluation uses PostgreSQL and saves test conversations. Use a separate development database if you want to keep them out of chat history. Both scripts call hosted services and consume provider quotas.
-
-### What the first retrieval experiment revealed
-
-An earlier 10-question run used 800-character chunks, 130 characters of overlap and three final chunks per query. The judge gave high marks for ranking and coverage, yet found that much of the retrieved text was unrelated to the question.
-
-| Metric | Mean score | What it tells us |
-|---|---:|---|
-| Contextual precision | 0.98 | Useful chunks generally appeared early. |
-| Contextual recall | 0.90 | The retrieved evidence covered most expected facts. |
-| Contextual relevancy | 0.32 | Many statements in those chunks were unrelated to the question. |
-
-One relevancy evaluation errored, leaving nine valid relevancy scores. These are historical results. The current smaller chunks and lower retrieval limit still need a comparable run to establish whether they improved the trade-off.
-
-<details>
-<summary><strong>Reproducing and interpreting the experiments</strong></summary>
-
-- The current [dataset](evaluations/dataset.py) contains nine active examples. The retrieval script selects the first seven. Keep the question set and judge fixed when comparing configurations.
-- The retrieval script currently logs `top_k=3`, while the graph passes up to two chunks per query. Set the logged value to `2` before comparing runs.
-- Ingestion indexes Markdown only. Questions about open tickets or at-risk accounts rely on CSV records that this index cannot retrieve. Label those as unavailable-information tests or add CSV ingestion before scoring them as factual lookups.
-- Review errors separately from low scores. A judge timeout produces no quality measurement.
 
 </details>
 
