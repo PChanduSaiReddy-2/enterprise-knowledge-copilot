@@ -32,3 +32,6 @@ chroma_db_800_130/
 # Operating system files
 .DS_Store
 Thumbs.db
+
+# DeepEval cache
+.deepeval/
