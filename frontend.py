@@ -35,13 +35,110 @@ def load_svg(filename):
 brand_logo = load_svg("bluepeak_logo.svg")
 welcome_icon = load_svg("welcome_icon.svg")
 
+
+def login(email, password):
+    try:
+        response = requests.post(
+            f"{BASE_URL}/auth/login",
+            json={
+                "email": email,
+                "password": password
+            },
+            timeout=10
+        )
+        if response.status_code == 200:
+            result = response.json()
+            st.session_state.access_token = (
+                result["access_token"]
+            )
+            return True
+        elif response.status_code == 401:
+            st.error("Invalid email or password.")
+        else:
+            st.error("Unable to login. Please try again.")
+    except requests.exceptions.RequestException:
+        st.error("Unable to connect to the backend.")
+    return False
+
+def get_headers():
+    return {
+        "Authorization": (
+            f"Bearer {st.session_state.access_token}"
+        )
+    }
+
+def logout():
+    st.session_state.clear()
+    st.rerun()
+
+
+def handle_auth_error(response):
+    if response.status_code == 401:
+        st.session_state.clear()
+        st.session_state.session_expired = True
+        st.rerun()
+    if response.status_code == 403:
+        st.error(
+            "You do not have permission to perform this action."
+        )
+        return True
+    return False
+
+
+def login_page():
+    _, center, _ = st.columns([1, 1.3, 1])
+    with center:
+        st.write("")
+        st.write("")
+        st.write("")
+        st.title("BluePeak Solutions")
+        st.subheader("Enterprise Knowledge Copilot")
+        st.caption(
+            "Sign in with your employee account."
+        )
+        if st.session_state.pop("session_expired", False):
+            st.warning(
+                "Your session has expired. Please login again."
+            )
+        with st.form("login_form", clear_on_submit=True):
+            email = st.text_input(
+                "Email",
+                placeholder="Enter your company email"
+            )
+            password = st.text_input(
+                "Password",
+                type="password",
+                placeholder="Enter your password"
+            )
+
+            submitted = st.form_submit_button(
+                "Sign In",
+                use_container_width=True,
+                type="primary"
+            )
+            if submitted:
+                if not email.strip() or not password:
+                    st.error("Email and password are required.")
+                else:
+                    with st.spinner("Signing in..."):
+                        success = login(
+                            email.strip(),
+                            password
+                        )
+                    if success:
+                        st.rerun()
+
+
 def create_conversation():
 
     try:
         response = requests.post(
             f"{BASE_URL}/conversations",
+            headers=get_headers(),
             timeout=10
         )
+        if handle_auth_error(response):
+            return None
 
         result = response.json()
 
@@ -72,12 +169,15 @@ def send_message(thread_id, user_query):
     try:
         response = requests.post(
             f"{BASE_URL}/chat",
+            headers=get_headers(),
             json={
                 "thread_id": thread_id,
                 "query": user_query
             },
             timeout=120
         )
+        if handle_auth_error(response):
+            return None
 
         result = response.json()
 
@@ -121,6 +221,9 @@ def reset_chat():
         st.rerun()
 
 
+if "access_token" not in st.session_state:
+    login_page()
+    st.stop()
 
 if "thread_id" not in st.session_state:
     st.session_state.thread_id = create_conversation()
@@ -155,6 +258,13 @@ with st.sidebar:
         icon=":material/refresh:"
     ):
         reset_chat()
+
+    if st.button(
+        "Logout",
+        use_container_width=True,
+        icon=":material/logout:"
+    ):
+        logout()
 
     st.divider()
 

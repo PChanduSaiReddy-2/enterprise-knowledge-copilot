@@ -5,5 +5,5 @@ load_dotenv()
 
 reranker = CohereRerank(
     model="rerank-v3.5",
-    top_n=3
+    top_n=4
 )

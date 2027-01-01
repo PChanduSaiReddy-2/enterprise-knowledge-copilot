@@ -1,37 +1,24 @@
-# Virtual environments
 .nv312/
 .venv/
 venv/
-
-# Environment variables and API keys
 .env
 .env.*
 !.env.example
-
-# Python cache
 __pycache__/
 *.pyc
 *.pyo
-
-# Chroma vector database
-chroma_db/
-chroma_db_800_130/
-
-# VS Code settings
-.vscode/
-
-# Logs
-*.log
-
-# Testing cache
+chroma_db*/
+document_storage/
+*.db
+*.sqlite
+*.sqlite3
+.deepeval/
 .pytest_cache/
-
-# Temporary files
+.streamlit/secrets.toml
+.bluepeak-mode.lock
+*.log
 *.tmp
-
-# Operating system files
+.vscode/
+.idea/
 .DS_Store
 Thumbs.db
-
-# DeepEval cache
-.deepeval/
